@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.ruff_cache/
+
+# Node
+node_modules/
+dist/
+
+# Local files
+.env
+.env.*
+!.env.example
+.vercel/
+.DS_Store

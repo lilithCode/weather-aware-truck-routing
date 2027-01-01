@@ -280,6 +280,37 @@ def is_new_route(route: Route, others: list[Route]) -> bool:
     return True
 
 
+def find_turnaround(route: Route) -> Point | None:
+    """Finds where a route leaves the road only to drive back along the same road.
+
+    This happens when a detour point lands on a side road. The result is the junction where the
+    truck should have stayed on the main road.
+    """
+    step = 0.1
+    size = 0.15 / MILES_PER_DEGREE
+    first_visit: dict[tuple[int, int], int] = {}
+    repeated = []
+    for i, (lat, lon) in enumerate(route.every(step)):
+        y, x = round(lat / size), round(lon / size)
+        near = [first_visit.get((y + dy, x + dx), i) for dy in (-1, 0, 1) for dx in (-1, 0, 1)]
+        if (i - min(near)) * step > 1:
+            repeated.append((lat, lon))
+        first_visit.setdefault((y, x), i)
+    # A short overlap is just a ramp or a tight mountain bend.
+    return repeated[-1] if len(repeated) * step >= 1 else None
+
+
+def fetch_detour(provider, origin: Point, destination: Point, via: Point) -> Route | None:
+    """One route through a point, without driving back along the same road."""
+    try:
+        route = provider.fetch(origin, destination, via)[0]
+        if junction := find_turnaround(route):
+            route = provider.fetch(origin, destination, junction)[0]
+        return None if find_turnaround(route) else route
+    except TripError:
+        return None
+
+
 def collect_routes(provider, origin: Point, destination: Point) -> list[Route]:
     """Asks for alternatives first, then fills any gap with detours to either side."""
     routes: list[Route] = []
@@ -292,10 +323,7 @@ def collect_routes(provider, origin: Point, destination: Point) -> list[Route]:
     fastest = min(r.total_seconds for r in routes)
 
     def try_detour(via: Point) -> Route | None:
-        try:
-            return provider.fetch(origin, destination, via)[0]
-        except TripError:
-            return None
+        return fetch_detour(provider, origin, destination, via)
 
     # Two at a time, to stay polite to the free public servers.
     with ThreadPoolExecutor(max_workers=2) as pool:

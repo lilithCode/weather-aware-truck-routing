@@ -1,11 +1,21 @@
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from django.core.cache import cache
 from django.test import SimpleTestCase
 
 from trips.errors import TripError, UpstreamError
 from trips.geo import decode_polyline, distance, simplify
-from trips.routing import Osrm, Route, Step, Valhalla, find_routes, is_new_route, main_road
+from trips.routing import (
+    Osrm,
+    Route,
+    Step,
+    Valhalla,
+    fetch_detour,
+    find_routes,
+    find_turnaround,
+    is_new_route,
+    main_road,
+)
 
 
 def straight_route(lat=40.0, miles=100.0, seconds=6000.0, road="I 80"):
@@ -52,6 +62,34 @@ class RouteTests(SimpleTestCase):
     def test_same_road_is_not_a_new_route(self):
         self.assertFalse(is_new_route(straight_route(), [straight_route()]))
         self.assertTrue(is_new_route(straight_route(lat=41), [straight_route()]))
+
+
+class TurnaroundTests(SimpleTestCase):
+    """A side trip to a dead end and back must not stay in a route."""
+
+    def setUp(self):
+        road = [(40.0, -100.0), (40.0, -99.5), (40.0, -99.0)]
+        # Leaves the road at -99.5, goes 14 miles north and comes back.
+        side_trip = [(40.0, -100.0), (40.0, -99.5), (40.2, -99.5), (40.0, -99.5), (40.0, -99.0)]
+        self.clean = Route([Step(road, 53, 3600, ["I 80"])])
+        self.bad = Route([Step(side_trip, 81, 6000, ["I 80"])])
+
+    def test_finds_the_junction(self):
+        lat, lon = find_turnaround(self.bad)
+        self.assertAlmostEqual(lat, 40.0, delta=0.01)
+        self.assertAlmostEqual(lon, -99.5, delta=0.01)
+        self.assertIsNone(find_turnaround(self.clean))
+
+    def test_asks_again_through_the_junction(self):
+        provider = Mock()
+        provider.fetch.side_effect = [[self.bad], [self.clean]]
+        route = fetch_detour(provider, (40.0, -100.0), (40.0, -99.0), (40.2, -99.5))
+        self.assertIs(route, self.clean)
+
+    def test_gives_up_when_it_still_turns_around(self):
+        provider = Mock()
+        provider.fetch.return_value = [self.bad]
+        self.assertIsNone(fetch_detour(provider, (40.0, -100.0), (40.0, -99.0), (40.2, -99.5)))
 
 
 class GeometryTests(SimpleTestCase):

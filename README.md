@@ -39,7 +39,7 @@ cd frontend && npm test
 
 ## How it works
 
-1. **Routes.** [Valhalla](https://valhalla.github.io/valhalla/) returns real truck routes for the weight of the load plus an empty truck (35,000 lb). If it finds fewer than three different routes, the app adds a detour to the left or right of the trip. A route only counts as different if at least 30% of it is on new roads.
+1. **Routes.** [Valhalla](https://valhalla.github.io/valhalla/) returns real truck routes for the weight of the load plus an empty truck (35,000 lb). If it finds fewer than three different routes, the app adds a detour to the left or right of the trip. A route only counts as different if at least 30% of it is on new roads. A detour that would make the truck turn around and drive back is fixed or dropped.
 2. **Checkpoints.** One at the start, one every 10, 25 or 50 miles, and one at the destination. The arrival time uses the driving time of each road section, not one average speed for the whole trip.
 3. **Weather.** [Open-Meteo](https://open-meteo.com/) gives an hourly forecast for each checkpoint, read at the truck's arrival time there.
 4. **Risk.** Each checkpoint gets the worst level out of wind, rain and snow, after the load rules.

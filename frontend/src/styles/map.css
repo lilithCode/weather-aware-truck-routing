@@ -1,0 +1,390 @@
+.map {
+  flex: 1;
+  min-height: 0;
+  background: #e9ebea;
+}
+
+.map.maplibregl-map {
+  font: inherit;
+}
+
+.map-failed {
+  position: absolute;
+  inset: 40% 24px auto;
+  text-align: center;
+}
+
+.map-place {
+  padding: 5px 9px 2px;
+  background: var(--sign);
+  border: 1.5px solid #fff;
+  border-radius: var(--radius);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Route summary on the map. The left edge has the color of the worst risk. */
+.map-badge {
+  display: grid;
+  grid-template-columns: auto auto;
+  column-gap: 7px;
+  align-items: center;
+  padding: 5px 9px 3px 7px;
+  background: #fff;
+  border: 1.5px solid var(--ink);
+  border-left: 7px solid var(--risk);
+  border-radius: var(--radius);
+  font-size: 0.85rem;
+  line-height: 1.2;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.map-badge-letter {
+  grid-row: span 2;
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.map-badge-time {
+  font-weight: 700;
+}
+
+.map-badge-facts {
+  font-size: 0.78rem;
+}
+
+.map-badge.is-selected {
+  background: var(--ink);
+  color: #fff;
+  z-index: 1;
+}
+
+.heat-status {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  max-width: min(340px, calc(100% - 70px));
+  padding: 8px 12px 6px;
+  background: var(--paper);
+  border: 1px solid #98a2a6;
+  border-radius: var(--radius);
+  font-size: 0.9rem;
+}
+
+.heat-status button {
+  margin-left: 6px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--sign);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.map-truck {
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  background: var(--stripe);
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.map-truck svg {
+  width: 20px;
+  fill: var(--ink);
+}
+
+.map .maplibregl-popup {
+  z-index: 3;
+}
+
+.map .maplibregl-popup-content {
+  padding: 0;
+  border-radius: var(--radius);
+  box-shadow: 0 6px 20px rgb(29 35 39 / 0.28);
+  overflow: hidden;
+}
+
+.map .maplibregl-popup-close-button {
+  top: 6px;
+  width: 32px;
+  height: 32px;
+  font-size: 1.2rem;
+}
+
+.details {
+  padding: 12px 14px 10px;
+  border-top: 6px solid;
+  font-size: 0.92rem;
+}
+
+.details-title {
+  margin-bottom: 2px;
+  padding-right: 24px;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.details-title .risk-tag {
+  margin-left: 8px;
+  font-weight: 600;
+}
+
+.details dl {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 2px 16px;
+  margin-top: 8px;
+}
+
+.details dt {
+  color: var(--muted);
+}
+
+.details dd {
+  text-align: right;
+  font-weight: 600;
+}
+
+.details small {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* Forecast bar */
+
+.timeline {
+  padding: 12px 20px 10px;
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+}
+
+.timeline-top {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.play {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  background: var(--ink);
+  border: 0;
+  border-radius: 50%;
+}
+
+.play svg {
+  width: 20px;
+  fill: #fff;
+}
+
+.timeline-now {
+  min-width: 170px;
+  line-height: 1.25;
+}
+
+.timeline-now strong,
+.timeline-now span {
+  display: block;
+}
+
+.timeline-now strong {
+  font-size: 1.15rem;
+}
+
+.timeline-now span {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.layers {
+  margin-left: auto;
+  flex-wrap: nowrap;
+}
+
+/* The slider thumb is 22px wide, so the bar and labels are inset by half of that. */
+.slider {
+  position: relative;
+  height: 46px;
+  margin-top: 8px;
+}
+
+.slider-track {
+  position: absolute;
+  top: 7px;
+  left: 11px;
+  right: 11px;
+  height: 10px;
+  background: #d9dedf;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.slider-track span {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.slider input {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 24px;
+  margin: 0;
+  background: none;
+  appearance: none;
+  cursor: pointer;
+}
+
+.slider input::-webkit-slider-runnable-track {
+  height: 24px;
+}
+
+.slider input::-webkit-slider-thumb {
+  appearance: none;
+  width: 22px;
+  height: 24px;
+  background: var(--stripe);
+  border: 2px solid var(--ink);
+  border-radius: 5px;
+}
+
+.slider input::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 22px;
+  height: 24px;
+  background: var(--stripe);
+  border: 2px solid var(--ink);
+  border-radius: 5px;
+}
+
+.ticks {
+  position: absolute;
+  top: 26px;
+  left: 11px;
+  right: 11px;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.ticks span {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+/* One line high, so switching layers never resizes the map. The note drops out if it does not fit. */
+.timeline-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 24px;
+  height: 1.5em;
+  overflow: hidden;
+  font-size: 0.85rem;
+}
+
+.timeline-foot p {
+  color: var(--muted);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+}
+
+.legend li span {
+  display: inline-block;
+  width: 14px;
+  height: 10px;
+  margin-right: 5px;
+  border-radius: 2px;
+}
+
+.legend small {
+  margin-left: 4px;
+  font-size: inherit;
+  color: var(--muted);
+}
+
+.legend-unit {
+  color: var(--muted);
+}
+
+/* Depends on the width of the map area, so it also covers tablets with the side panel open. */
+@container stage (max-width: 700px) {
+  .timeline {
+    padding: 8px 12px 6px;
+  }
+
+  .timeline-top {
+    flex-wrap: wrap;
+    gap: 6px 10px;
+  }
+
+  .timeline-now {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .layers {
+    width: 100%;
+    margin: 0;
+  }
+
+  .layers label {
+    flex: 1 1 auto;
+  }
+
+  .layers span {
+    min-height: 36px;
+    padding-inline: 8px;
+    font-size: 0.9rem;
+  }
+
+  .slider {
+    height: 42px;
+    margin-top: 6px;
+  }
+
+  .ticks .is-minor,
+  .timeline-foot p,
+  .map-badge-facts {
+    display: none;
+  }
+
+  .timeline-foot {
+    height: auto;
+    min-height: 2.7em;
+  }
+
+  .map-badge {
+    padding-block: 3px 1px;
+  }
+
+  .map-badge-letter {
+    grid-row: auto;
+    font-size: 1rem;
+  }
+
+  .legend {
+    gap: 0 10px;
+    font-size: 0.78rem;
+  }
+}
